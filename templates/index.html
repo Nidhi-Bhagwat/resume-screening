@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI Resume Intelligence Platform — Explainable AI-powered recruiter tool with weighted scoring and candidate feedback.">
+    <title>AI Resume Intelligence Platform</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- ====== HEADER ====== -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🤖</span>
+                <h1>AI Resume Intelligence</h1>
+            </div>
+            <p class="tagline">Explainable AI Recruiter Decision Support System &mdash; Skill Gap Analysis & Feedback</p>
+            
+            <!-- Mode Toggle -->
+            <div class="mode-toggle">
+                <button class="mode-btn mode-btn-active" id="recruiter-mode-btn" onclick="switchMode('recruiter')">
+                    👔 Recruiter Mode
+                </button>
+                <button class="mode-btn" id="candidate-mode-btn" onclick="switchMode('candidate')">
+                    📝 Candidate Mode
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====== MAIN CONTAINER ====== -->
+    <main class="container">
+
+        <!-- ========== RECRUITER MODE ========== -->
+        <div id="recruiter-mode-content">
+
+            <!-- ---- STEP 1: Job Description ---- -->
+            <section class="card" id="jd-section">
+                <div class="card-header">
+                    <span class="step-badge">1</span>
+                    <h2>Paste Job Description</h2>
+                </div>
+                <p class="card-desc">Enter the job description to match resumes against.</p>
+                <textarea id="jd-text" rows="8"
+                    placeholder="Paste the job description here...&#10;&#10;Example: We are looking for a Python Developer with 3+ years experience in Machine Learning, SQL, Flask, and REST APIs..."></textarea>
+                
+                <!-- JD Insights Panel -->
+                <div id="jd-insights-panel" style="display:none; margin-top:20px;">
+                    <div class="insights-box">
+                        <h4>📌 Job Requirements</h4>
+                        <div id="jd-insights-content"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---- STEP 2: Upload Resumes ---- -->
+            <section class="card" id="upload-section">
+                <div class="card-header">
+                    <span class="step-badge">2</span>
+                    <h2>Upload Resumes</h2>
+                </div>
+                <p class="card-desc">Upload one or more PDF/DOCX resumes. You can browse multiple times to add more files.
+                </p>
+
+                <div class="upload-area" id="drop-area">
+                    <div class="upload-icon">📎</div>
+                    <p>Drag &amp; drop resumes here, or</p>
+                    <button type="button" class="btn btn-outline" onclick="openFilePicker()">Browse Files</button>
+                    <input type="file" id="resume-files" accept=".pdf,.docx" multiple hidden>
+                    <p class="file-name" id="file-count">No files selected</p>
+                </div>
+
+                <!-- Uploaded file list -->
+                <div class="file-list" id="file-list" style="display:none;">
+                    <div class="file-list-header">
+                        <h4>📁 Selected Files</h4>
+                        <button class="btn btn-sm btn-danger" onclick="clearFiles()">Clear All</button>
+                    </div>
+                    <ul id="file-list-items"></ul>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="uploadResumes()" id="upload-btn">
+                        ⬆️ Upload &amp; Parse All Resumes
+                    </button>
+                </div>
+
+                <!-- Parsed resumes preview -->
+                <div class="result-box" id="parsed-result" style="display:none;">
+                    <h3>📋 Parsed Resumes (<span id="parsed-count">0</span>)</h3>
+                    <div id="parsed-list" class="parsed-list"></div>
+                </div>
+            </section>
+
+            <!-- ---- STEP 3: Analyze ---- -->
+            <section class="card" id="analyze-section">
+                <div class="card-header">
+                    <span class="step-badge">3</span>
+                    <h2>Analyze &amp; Rank</h2>
+                </div>
+                <p class="card-desc">Compare all uploaded resumes against the job description using weighted scoring.</p>
+                <p class="card-desc formula-desc">
+                    <strong>Score = </strong>
+                    <span class="formula-part">0.6 &times; Semantic</span> +
+                    <span class="formula-part">0.2 &times; Skill Match</span> +
+                    <span class="formula-part">0.2 &times; Project Relevance</span> +
+                    <span class="formula-part">Impact Bonus (max 5%)</span>
+                </p>
+                <button class="btn btn-primary btn-accent" onclick="analyzeAll()" id="analyze-btn">
+                    🔍 Analyze All Resumes
+                </button>
+            </section>
+
+            <!-- ---- SUMMARY STATS ---- -->
+            <section class="card summary-card" id="summary-section" style="display:none;">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h2>Summary</h2>
+                </div>
+                <div class="summary-grid">
+                    <div class="stat-box">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">Resumes Analyzed</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="stat-avg">0%</span>
+                        <span class="stat-label">Average Score</span>
+                    </div>
+                    <div class="stat-box highlight">
+                        <span class="stat-value" id="stat-top">—</span>
+                        <span class="stat-label">Top Candidate</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ---- RANKING TABLE ---- -->
+            <section class="card" id="ranking-section" style="display:none;">
+                <div class="card-header">
+                    <span class="card-icon">🏆</span>
+                    <h2>Candidate Rankings</h2>
+                </div>
+
+                <div class="table-actions">
+                    <button class="btn btn-secondary" onclick="loadCandidates()">🔄 Refresh</button>
+                    <button class="btn btn-secondary" onclick="downloadCSV()">📥 Download CSV</button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="ranking-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Final Score</th>
+                                <th>Semantic</th>
+                                <th>Project</th>
+                                <th>Impact</th>
+                                <th>Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranking-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ---- CANDIDATE DETAIL CARDS ---- -->
+            <section id="detail-section" style="display:none;">
+                <h2 class="section-title">📋 Candidate Details & Explanations</h2>
+                <div id="candidate-cards" class="candidate-cards"></div>
+            </section>
+
+            <!-- ---- EMAIL TEMPLATE & FEEDBACK ---- -->
+            <section class="card email-section" id="email-section" style="display:none;">
+                <div class="card-header">
+                    <span class="card-icon">📧</span>
+                    <h2>Send Feedback to Candidates</h2>
+                </div>
+                <p class="card-desc">Define an email template and send personalized feedback to rejected candidates.</p>
+
+                <!-- Decision Assignment -->
+                <div class="decision-assignment" style="margin-bottom: 20px;">
+                    <h3>Step 1: Assign Decisions</h3>
+                    <p>Mark each candidate as "Suitable" or "Not Suitable" to filter who receives feedback.</p>
+                    <div id="decision-cards" class="decision-cards"></div>
+                </div>
+
+                <!-- Template Editor -->
+                <div class="template-editor">
+                    <h3>Step 2: Create Email Template</h3>
+                    <p class="hint">Use {{candidate_name}} and {{report_link}} as placeholders</p>
+                    
+                    <textarea id="email-template" rows="10" placeholder="Hello {{candidate_name}},
+
+Thank you for applying...
+
+View your feedback: {{report_link}}
+
+Best regards,
+Team"></textarea>
+                    
+                    <button class="btn btn-secondary" onclick="loadDefaultTemplate()">📋 Load Default Template</button>
+                </div>
+
+                <!-- Email Subject -->
+                <div class="email-subject">
+                    <label for="email-subject-input">Email Subject:</label>
+                    <input type="text" id="email-subject-input" placeholder="Your Application Feedback" 
+                           value="Your Application Feedback">
+                </div>
+
+                <!-- Actions -->
+                <div class="btn-row">
+                    <button class="btn btn-secondary" onclick="previewTemplate()">👁️ Preview Template</button>
+                    <button class="btn btn-primary btn-accent" onclick="sendFeedbackEmails()">📨 Send Feedback to Rejected Candidates</button>
+                </div>
+
+                <!-- Results -->
+                <div id="email-results" style="display:none; margin-top:20px;">
+                    <div class="result-box success">
+                        <h4>📨 Emails Sent Successfully</h4>
+                        <div id="email-results-content"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ========== CANDIDATE MODE ========== -->
+        <div id="candidate-mode-content" style="display:none;">
+
+            <!-- ---- Candidate Job Description ---- -->
+            <section class="card" id="candidate-jd-section">
+                <div class="card-header">
+                    <span class="step-badge">1</span>
+                    <h2>Job Description</h2>
+                </div>
+                <p class="card-desc">Paste the job description you want to match against.</p>
+                <textarea id="candidate-jd-text" rows="6"
+                    placeholder="Paste the job description here..."></textarea>
+            </section>
+
+            <!-- ---- Candidate Resume Upload ---- -->
+            <section class="card" id="candidate-resume-section">
+                <div class="card-header">
+                    <span class="step-badge">2</span>
+                    <h2>Your Resume</h2>
+                </div>
+                <p class="card-desc">Upload your resume (PDF or DOCX)</p>
+
+                <div class="upload-area" id="candidate-drop-area">
+                    <div class="upload-icon">📄</div>
+                    <p>Drag &amp; drop your resume here, or</p>
+                    <button type="button" class="btn btn-outline" onclick="openCandidateFilePicker()">Browse File</button>
+                    <input type="file" id="candidate-resume-file" accept=".pdf,.docx" hidden>
+                    <p class="file-name" id="candidate-file-count">No file selected</p>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="candidateAnalyze()" id="candidate-analyze-btn">
+                        📊 Get My Match Score
+                    </button>
+                </div>
+            </section>
+
+            <!-- ---- Candidate Results ---- -->
+            <section class="card" id="candidate-result-section" style="display:none;">
+                <div class="card-header">
+                    <span class="card-icon">📈</span>
+                    <h2>Your Match Analysis</h2>
+                </div>
+                
+                <!-- Score Card -->
+                <div class="score-card" id="candidate-score-card"></div>
+
+                <!-- Explanation Section -->
+                <div id="candidate-explanation-box" style="display:none; margin-top:20px;">
+                    <div class="explanation-section">
+                        <h3>✨ Why This Score?</h3>
+                        <div id="candidate-explanation-content"></div>
+                    </div>
+                </div>
+
+                <!-- Fit Report -->
+                <div id="candidate-fit-report" style="display:none; margin-top:20px;">
+                    <div class="fit-report-section">
+                        <h3>📄 Your Fit Report</h3>
+                        <div id="candidate-fit-content"></div>
+                    </div>
+                </div>
+
+                <!-- Suggestions -->
+                <div id="candidate-suggestions-box" style="display:none; margin-top:20px;">
+                    <div class="suggestions-section">
+                        <h3>💡 Improvement Suggestions</h3>
+                        <div id="candidate-suggestions-content"></div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- ====== LOADING OVERLAY ====== -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+    </div>
+
+    <!-- ====== TOAST ====== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ====== FOOTER ====== -->
+    <footer class="footer">
+        <p>AI Resume Intelligence Platform &bull; Explainable AI for Smart Hiring</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

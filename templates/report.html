@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your personalized feedback report from AI Resume Intelligence Platform">
+    <title>Your Feedback Report - AI Resume Intelligence</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        .report-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 40px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            line-height: 1.6;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #6366f1;
+            padding-bottom: 20px;
+        }
+
+        .report-header h1 {
+            color: #1f2937;
+            margin: 0 0 10px 0;
+        }
+
+        .report-header p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+        .report-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9fafb;
+            border-left: 4px solid #6366f1;
+            border-radius: 8px;
+        }
+
+        .report-section h2 {
+            color: #1f2937;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+
+        .score-display {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #6366f1;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .breakdown-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .breakdown-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .breakdown-list li:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-label {
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .breakdown-value {
+            font-weight: bold;
+            color: #6366f1;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #e0e7ff;
+            color: #6366f1;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .skill-tag.missing {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .strength-item,
+        .gap-item,
+        .suggestion-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .strength-item:last-child,
+        .gap-item:last-child,
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .strength-item::before {
+            content: "✓ ";
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        .gap-item::before {
+            content: "• ";
+            color: #dc2626;
+        }
+
+        .suggestion-item::before {
+            content: "→ ";
+            color: #f59e0b;
+        }
+
+        .disclaimer {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-top: 30px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #7c2d12;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .report-page-header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+        }
+
+        .report-page-header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="report-page-header">
+        <h1>🤖 AI Resume Intelligence</h1>
+        <p>Your Personalized Feedback Report</p>
+    </div>
+
+    <main class="container">
+        {% if error %}
+        <!-- Error State -->
+        <div class="report-container">
+            <div class="error-message">
+                <p>⚠️ {{ error }}</p>
+                <p>Report ID: {{ candidate_id }}</p>
+            </div>
+        </div>
+        {% else %}
+        <!-- Report Container -->
+        <div class="report-container">
+            <div class="report-header">
+                <h1>Feedback Report for {{ candidate_name }}</h1>
+                <p>AI-powered analysis of your candidacy</p>
+            </div>
+
+            <!-- Overall Score -->
+            {% if report_data %}
+            <div class="report-section">
+                <h2>📊 Your Match Score</h2>
+                <div class="score-display">{{ report_data.overall_score }}%</div>
+                <p style="text-align: center; color: #6b7280;">Overall match with the job requirements</p>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div class="report-section">
+                <h2>📈 Score Breakdown</h2>
+                <ul class="breakdown-list">
+                    <li>
+                        <span class="breakdown-label">Semantic Match</span>
+                        <span class="breakdown-value">{{ report_data.match_breakdown.semantic_match }}%</span>
+                    </li>
+                    <li>
+                        <span class="breakdown-label">Project Relevance</span>
+                        <span class="breakdown-value">{{ report_data.match_breakdown.project_relevance }}%</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Skills Analysis -->
+            <div class="report-section">
+                <h2>🎯 Skills Analysis</h2>
+                
+                <h3>Matching Skills</h3>
+                {% if report_data.matching_skills %}
+                <div class="skill-tags">
+                    {% for skill in report_data.matching_skills %}
+                    <span class="skill-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #6b7280;">No matching skills identified</p>
+                {% endif %}
+
+                <h3 style="margin-top: 20px;">Missing Skills</h3>
+                {% if report_data.missing_skills %}
+                <div class="skill-tags">
+                    {% for skill in report_data.missing_skills %}
+                    <span class="skill-tag missing">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: #22c55e;">All key skills present! ✓</p>
+                {% endif %}
+            </div>
+
+            <!-- Strengths -->
+            <div class="report-section">
+                <h2>✨ Your Strengths</h2>
+                {% for strength in report_data.strengths %}
+                <div class="strength-item">{{ strength }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Areas for Improvement -->
+            <div class="report-section">
+                <h2>📍 Areas for Improvement</h2>
+                {% for gap in report_data.gaps %}
+                <div class="gap-item">{{ gap }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Recommendations -->
+            <div class="report-section">
+                <h2>💡 Recommendations</h2>
+                {% for suggestion in report_data.suggestions %}
+                <div class="suggestion-item">{{ suggestion }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer">
+                <p><strong>⚠️ Important Disclaimer:</strong></p>
+                <p>This report is generated by an automated AI system for informational purposes only. 
+                For official hiring decisions and detailed feedback, please contact the recruiting team directly. 
+                The AI analysis is based on resume content and job description matching algorithms and should not be 
+                considered a definitive assessment of your qualifications.</p>
+            </div>
+
+            {% else %}
+            <!-- Raw HTML Report -->
+            {{ report_html|safe }}
+            {% endif %}
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" style="background: rgba(0,0,0,0.2); color: white; text-align: center; padding: 20px;">
+        <p>AI Resume Intelligence Platform &bull; Explainable AI for Smart Hiring</p>
+    </footer>
+</body>
+
+</html>

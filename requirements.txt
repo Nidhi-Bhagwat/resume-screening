@@ -1,0 +1,11 @@
+flask
+sentence-transformers
+scikit-learn
+pdfplumber
+python-docx
+pytesseract
+pdf2image
+python-dotenv
+werkzeug
+gunicorn
+langdetect

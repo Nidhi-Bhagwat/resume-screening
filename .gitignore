@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Database
+*.db
+
+# Environment variables (NEVER commit)
+.env
+
+# Uploads — user data, never commit
+uploads/*
+!uploads/.gitkeep
+
+# Test / coverage cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Virtual environments
+venv/
+env/
+.env/
+
+# Docker volumes
+postgres_data/
+
+# User-specific config (generated at runtime)
+email_template.txt
+
+# Sentence-transformers model cache (large binary, auto-downloaded)
+sentence_transformers/
+models/
