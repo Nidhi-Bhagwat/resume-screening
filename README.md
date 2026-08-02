@@ -354,10 +354,6 @@ docker run -p 5000:5000 resume-ai
 
 ---
 
-## 📄 License
-
-MIT License
-
 ---
 
 **Transparent, explainable AI for better hiring decisions. 🤖**
